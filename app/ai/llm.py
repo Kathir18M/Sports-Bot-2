@@ -1,9 +1,8 @@
 from app.ai.fallback import fallback_request
 from app.core.config import get_models
-from app.prompts.sports_prompt import SPORTS_PROMPT
 
 
-def generate_response(query, mode):
+def generate_response(prompt, mode):
 
     models = get_models(mode)
 
@@ -18,12 +17,8 @@ def generate_response(query, mode):
             models=models,
             messages=[
                 {
-                    "role": "system",
-                    "content": SPORTS_PROMPT
-                },
-                {
                     "role": "user",
-                    "content": query
+                    "content": prompt
                 }
             ]
         )
@@ -41,7 +36,7 @@ def generate_response(query, mode):
         }
 
 
-def stream_response(query, mode):
+def stream_response(prompt, mode):
 
     models = get_models(mode)
 
@@ -53,12 +48,8 @@ def stream_response(query, mode):
         models=models,
         messages=[
             {
-                "role": "system",
-                "content": SPORTS_PROMPT
-            },
-            {
                 "role": "user",
-                "content": query
+                "content": prompt
             }
         ],
         stream=True
