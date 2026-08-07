@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from app.rag.loader import PDFLoader
 from app.rag.splitter import DocumentSplitter
@@ -7,8 +8,9 @@ from app.rag.vectordb import VectorDatabase
 from app.rag.retriever import Retriever
 
 
-INDEX_PATH = "vectorstore/vector.index"
-METADATA_PATH = "vectorstore/metadata.pkl"
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+INDEX_PATH = str(BASE_DIR / "vectorstore" / "vector.index")
+METADATA_PATH = str(BASE_DIR / "vectorstore" / "metadata.pkl")
 
 
 class RAGPipeline:

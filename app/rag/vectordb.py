@@ -2,6 +2,9 @@ import faiss
 import numpy as np
 import pickle
 import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 class VectorDatabase:
@@ -28,20 +31,30 @@ class VectorDatabase:
         self.index.hnsw.efConstruction = 200
         self.index.hnsw.efSearch = 64
 
-        print("✅ HNSW Index Created")
+        print("HNSW Index Created")
 
     def add_documents(self, documents):
 
-        self.documents = documents
+        if not documents:
+            print("Warning: No documents provided to add to vector database.")
+            return
 
         embeddings = np.array(
             [doc["embedding"] for doc in documents],
             dtype=np.float32
         )
 
+        if embeddings.ndim == 1:
+            embeddings = embeddings.reshape(len(documents), -1)
+
+        if embeddings.shape[0] == 0:
+            print("Warning: Embeddings array is empty. Skipping index addition.")
+            return
+
+        self.documents.extend(documents)
         self.index.add(embeddings)
 
-        print(f"✅ {len(documents)} Documents Added")
+        print(f" {len(documents)} Documents Added")
 
     def search(
         self,
@@ -77,11 +90,16 @@ class VectorDatabase:
         return results
 
     def save(
-    self,
-    index_path="vectorstore/vector.index",
-    metadata_path="vectorstore/metadata.pkl"
-):
-    
+        self,
+        index_path=None,
+        metadata_path=None
+    ):
+        if index_path is None:
+            index_path = str(BASE_DIR / "vectorstore" / "vector.index")
+        if metadata_path is None:
+            metadata_path = str(BASE_DIR / "vectorstore" / "metadata.pkl")
+
+        os.makedirs(os.path.dirname(index_path), exist_ok=True)
 
         faiss.write_index(
             self.index,
@@ -94,14 +112,17 @@ class VectorDatabase:
                 file
             )
 
-        print("✅ Vector Database Saved")
+        print("Vector Database Saved")
 
     def load(
-    self,
-    index_path="vectorstore/vector.index",
-    metadata_path="vectorstore/metadata.pkl"
-):
-    
+        self,
+        index_path=None,
+        metadata_path=None
+    ):
+        if index_path is None:
+            index_path = str(BASE_DIR / "vectorstore" / "vector.index")
+        if metadata_path is None:
+            metadata_path = str(BASE_DIR / "vectorstore" / "metadata.pkl")
 
         self.index = faiss.read_index(
             index_path

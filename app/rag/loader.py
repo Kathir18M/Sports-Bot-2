@@ -1,11 +1,16 @@
 import fitz
 from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
 
 class PDFLoader:
 
-    def __init__(self, data_folder="data"):
-        self.data_folder = Path(data_folder)
+    def __init__(self, data_folder=None):
+        if data_folder is None:
+            self.data_folder = BASE_DIR / "data"
+        else:
+            self.data_folder = Path(data_folder)
 
     def load_documents(self):
 

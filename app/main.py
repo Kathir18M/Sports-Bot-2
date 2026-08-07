@@ -1,3 +1,11 @@
+import sys
+import pathlib
+
+# Add project root to sys.path so app.* imports work when running from parent directory
+project_dir = pathlib.Path(__file__).parent.parent.resolve()
+if str(project_dir) not in sys.path:
+    sys.path.insert(0, str(project_dir))
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
